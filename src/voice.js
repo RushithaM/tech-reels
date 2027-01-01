@@ -91,7 +91,7 @@ export function makeVoice(story) {
         if (w.startsWith('*')) hot = true;
         const end = w0 + (dur * cost[k]) / sum;
         words.push({ text: w.replaceAll('*', ''), hot, start: +w0.toFixed(3), end: +end.toFixed(3), stop: k === ws.length - 1 });
-        if (/\*[.,!?]*$/.test(w)) hot = false;
+        if (/\*[.,:;!?]*$/.test(w)) hot = false;
         w0 = end;
       });
       t += dur;

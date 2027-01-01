@@ -47,6 +47,7 @@ Two ways to draw a scene, and one reel can use both:
 
 - **3D scene:** export `world()` and give a shot a `frame`. Start from `reels/gravity-off`. The city is in `src/stage/city3d.js`.
 - **Flat or space scene:** give a shot a `shader`. Start from `reels/moon-vanished`.
+- **Bright studio:** start from `reels/torn-qr`. The set, phone and glass vault are in `src/stage/studio3d.js`. A reel can export `theme` to change caption and accent colours.
 - `reels/video-types` has short examples of six different styles.
 
 ## Direct the voice
@@ -102,3 +103,12 @@ Our own estimates, for 10 seconds:
 - Standing still at the equator, the Earth's spin carries you away at 0.034 m/s2, so you rise 0.5 x 0.034 x 10^2 = 1.7 m. It is a little less in India.
 - Jumping at 2.4 m/s, you keep that speed: 24 m, plus the 1.7 m above, is about 26 m, or eight floors of 3.2 m.
 - A car squashes its springs by roughly 15 cm. They let go and throw it up at about 1 m/s.
+
+## Sources for torn-qr
+
+- Error correction restores dirty or damaged codes: [DENSO WAVE](https://www.qrcode.com/en/about/error_correction.html), which invented the QR code. It says the 15% level is chosen most often.
+- Four strength levels, 7, 15, 25 and 30%: [Keyence](https://www.keyence.com/ss/products/auto_id/barcode_lecture/basic_2d/qr/). The 30% counts the code's data, not the visible area.
+- The three big squares only help a reader find the code, and losing one can stop it working: [Make Tech Easier](https://maketecheasier.com/how-qr-codes-survive-damage/).
+- A shop QR holds the payee's address: [UPI linking specification](https://www.labnol.org/files/linking.pdf). The PIN is encrypted on the phone: [UPI Common Library](https://razorpay.com/docs/build/browser/assets/images/upi-common-library-spec-android-17.pdf). Debit first, then credit: [Setu](https://blog.setu.co/upi-102-the-transaction-cycle).
+
+`reels/torn-qr/qr.json` is a real code (strongest level) for a made-up address. Its `words` table says which piece of data each square belongs to; pieces 60 and up are the spare ones, which light up in the reel. The torn and punched shapes lose 12, 19 and 30% of the data, and each was read back correctly with the jsQR decoder as a flat picture.

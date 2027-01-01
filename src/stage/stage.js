@@ -39,7 +39,7 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
   const line = (id) => timeline.lines.find((l) => l.id === id) ?? (() => { throw new Error(`No line called "${id}" in story.json`); })();
   const word = (id, text) => line(id).words.find((w) => w.text.toLowerCase().startsWith(text.toLowerCase())) ?? line(id);
   const shots = scene.shots(line, timeline).map((s, i, all) => ({ ...s, end: all[i + 1]?.start ?? timeline.duration }));
-  const captions = chunk(timeline);
+  const captions = chunk(timeline), theme = { accent: EMBER, glow: 'rgba(255,110,40,.75)', ink: '#fff', halo: 'rgba(0,2,8,.95)', dip: '#020308', ...scene.theme };
 
   const soft = document.createElement('canvas'); soft.width = W; soft.height = H; const softCtx = soft.getContext('2d');
   // blur = how many instants are averaged into each frame. 1 is quick for previews, 6 or more for the real thing.
@@ -62,8 +62,8 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); if (picture) ctx.drawImage(picture, 0, 0);
     shot.overlay?.(c);
     const dip = Math.max(1 - (t - shot.start) / (shot.fadeIn ?? 0.14), 1 - (shot.end - t) / (shot.fadeOut ?? 0.14));
-    if (dip > 0) { ctx.globalAlpha = clamp(dip); ctx.fillStyle = '#020308'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-    drawCaption(ctx, captions, t);
+    if (dip > 0) { ctx.globalAlpha = clamp(dip); ctx.fillStyle = theme.dip; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    drawCaption(ctx, captions, t, theme);
   }
   return { seek, duration: timeline.duration };
 }
@@ -76,7 +76,7 @@ function chunk(timeline) {
     const push = () => { if (cur.length) out.push({ words: cur, mood: l.mood, start: cur[0].start, end: cur.at(-1).end }); cur = []; };
     l.words.forEach((w, i) => {
       cur.push(w); const left = l.words.length - i - 1;
-      if (w.stop || /[,]$/.test(w.text) || (cur.length >= 3 && left > 1 && !l.words[i + 1]?.stop) || cur.length >= 4) push();
+      if (w.stop || /[,:;]$/.test(w.text) || (cur.length >= 3 && left > 1 && !l.words[i + 1]?.stop) || cur.length >= 4) push();
     });
     push();
   }
@@ -85,12 +85,12 @@ function chunk(timeline) {
 }
 
 // Captions stay in the middle band, clear of Instagram's buttons, name and description.
-function drawCaption(ctx, captions, t) {
+function drawCaption(ctx, captions, t, theme) {
   const c = captions.find((k) => t >= k.start - 0.04 && t < k.until - 0.04); if (!c) return;
   const loud = c.mood === 'shock' || c.mood === 'alarm', age = t - c.start + 0.04;
   let size = c.mood === 'shock' && c.words.length === 1 ? 210 : 104;
   ctx.font = font(size); ctx.letterSpacing = '-2px';
-  const MAXW = 860, text = (w) => w.text.replace(/\.{3}|[.,]$/g, '');
+  const MAXW = 860, text = (w) => w.text.replace(/\.{3}|[.,:;]$/g, '');
   const lay = () => { const sp = size * 0.24, rows = [[]]; let x = 0; for (const w of c.words) { const m = ctx.measureText(text(w)).width; if (x && x + m > MAXW) { rows.push([]); x = 0; } rows.at(-1).push({ w, x, m }); x += m + sp; } return rows; };
   const widest = Math.max(...c.words.map((w) => ctx.measureText(text(w)).width)); if (widest > MAXW) { size *= MAXW / widest; ctx.font = font(size); }
   const rows = lay(), lh = size * 1.06, cy = 1325, pop = loud ? 1 + 0.22 * Math.exp(-age * 14) : 1;
@@ -101,8 +101,8 @@ function drawCaption(ctx, captions, t) {
     const w = r.at(-1).x + r.at(-1).m, y = (i - (rows.length - 1) / 2) * lh;
     for (const k of r) {
       const on = clamp((t - k.w.start + 0.05) / 0.1); ctx.globalAlpha = on;
-      ctx.shadowColor = k.w.hot ? 'rgba(255,110,40,.75)' : 'rgba(0,2,8,.95)'; ctx.shadowBlur = k.w.hot ? 46 : 30;
-      ctx.fillStyle = k.w.hot ? EMBER : '#fff'; ctx.fillText(text(k.w), k.x - w / 2, y + (1 - on) * 16);
+      ctx.shadowColor = k.w.hot ? theme.glow : theme.halo; ctx.shadowBlur = k.w.hot ? 46 : 30;
+      ctx.fillStyle = k.w.hot ? theme.accent : theme.ink; ctx.fillText(text(k.w), k.x - w / 2, y + (1 - on) * 16);
       if (!k.w.hot) ctx.fillText(text(k.w), k.x - w / 2, y + (1 - on) * 16);
     }
   });
