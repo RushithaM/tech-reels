@@ -112,3 +112,11 @@ Our own estimates, for 10 seconds:
 - A shop QR holds the payee's address: [UPI linking specification](https://www.labnol.org/files/linking.pdf). The PIN is encrypted on the phone: [UPI Common Library](https://razorpay.com/docs/build/browser/assets/images/upi-common-library-spec-android-17.pdf). Debit first, then credit: [Setu](https://blog.setu.co/upi-102-the-transaction-cycle).
 
 `reels/torn-qr/qr.json` is a real code (strongest level) for a made-up address. Its `words` table says which piece of data each square belongs to; pieces 60 and up are the spare ones, which light up in the reel. The torn and punched shapes lose 12, 19 and 30% of the data, and each was read back correctly with the jsQR decoder as a flat picture.
+
+## Sources for cab-match
+
+- Uber built its hexagon map, H3, for pricing and dispatch: [Uber on H3](https://www.uber.com/us/en/blog/h3/). Hexagons alone can't cover a globe, so the map has exactly 12 pentagons, centred in the ocean: [H3 documentation](https://h3geo.org/docs/core-library/overview).
+- "Closest doesn't always mean quickest": [Uber on matching](https://www.uber.com/gb/en/marketplace/matching/).
+- Made up for the picture: 2,000 cars, six near you, the minutes, the city and the app. The matching steps are simplified, because Uber does not publish them all.
+
+`reels/cab-match/cells.json` is the real H3 grid at resolution 1 (842 cells, 12 of them pentagons), exported with the `h3-js` package. The pentagons' centres are in the ocean, but at this size some tiles reach over a coast.
