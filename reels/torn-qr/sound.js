@@ -16,7 +16,7 @@ export default function sound(mix, line) {
   const b = line('bank').start - 0.15, v = w('bank', 'bank') - 0.25; mix.whoosh(b - 0.3, 0.5, 0.45, -0.3, 0.5); for (let i = 0; i < 4; i++) mix.pluck(b + 0.7 + i * 0.1, 330 - i * 20, 0.16, 0.3, 0.08); mix.boom(b + 1.12, 0.35, 220, 80, 0.4); for (let i = 0; i < 12; i++) mix.pluck(b + 1.15 + i * 0.05, 700 + ((i * 7) % 5) * 180, 0.045, 0.3, 0.04);
   mix.whoosh(v - 0.35, 0.5, 0.5, 0.5, -0.3); for (let i = 0; i < 8; i++) mix.pluck(v + 0.45 + i * 0.06, 880 - i * 45, 0.07, -0.2, 0.05);
   // 5. money arrives, "Paid!"
-  const s = line('paid').start - 0.12; mix.whoosh(s - 0.3, 0.45, 0.6, -0.7, 0.5); for (let i = 0; i < 8; i++) mix.pluck(s + 0.5 + i * 0.06, 560 + i * 45, 0.07, 0.2, 0.05); [523.3, 659.3, 784, 1046.5].forEach((f, i) => mix.pluck(paid + 0.32 + i * 0.07, f, 0.2, (i - 1.5) * 0.25, 0.5));
+  const s = line('paid').start - 0.12; mix.whoosh(s - 0.3, 0.45, 0.6, -0.7, 0.5); for (let i = 0; i < 8; i++) mix.pluck(s + 0.5 + i * 0.06, 560 + i * 45, 0.07, 0.2, 0.05); [523.3, 659.3, 784, 1046.5].forEach((f, i) => mix.pluck(paid + 0.32 + i * 0.07, f, 0.2, (i - 1.5) * 0.25, 0.1)); // short ring, so the next second is truly quiet
   // 6. quiet, then one low note
   mix.tone(missing, 98, 0.30, 1.6); mix.tone(missing, 146.8, 0.12, 1.6);
   // 7. spare squares light up, the hole fills, bright hit
