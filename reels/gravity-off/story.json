@@ -1,0 +1,14 @@
+{
+  "title": "What if gravity switched off for 10 seconds?",
+  "leadIn": 0.4,
+  "lines": [
+    { "id": "hook", "mood": "hush", "say": "What if gravity let *go*... for just *ten seconds*?", "after": 0.75 },
+    { "id": "off", "mood": "shock", "say": "*Now!*", "after": 1.5 },
+    { "id": "still", "mood": "awe", "say": "Stand still, and you drift up... not even as high as a *door*.", "after": 0.45 },
+    { "id": "jump", "mood": "tense", "say": "But if you were mid *jump*... you'd sail *eight floors* up!", "after": 0.6 },
+    { "id": "cars", "mood": "awe", "say": "Cars leap off their *springs*. The sea *rises* off its bed.", "after": 0.5 },
+    { "id": "back", "mood": "dread", "say": "And then... gravity comes *back*.", "after": 0.45 },
+    { "id": "count", "mood": "alarm", "say": "*Three!* *Two!* *One!*", "after": 4.1, "voice": { "pause": 0.5 } },
+    { "id": "end", "mood": "sad", "say": "The floating never hurt anyone. The *landing* did.", "after": 1.5 }
+  ]
+}

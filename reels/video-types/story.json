@@ -1,0 +1,12 @@
+{
+  "title": "Six kinds of reel",
+  "leadIn": 0.5,
+  "lines": [
+    { "id": "pov", "mood": "alarm", "say": "You're *falling* into Jupiter! And there is no *ground*.", "after": 1.1 },
+    { "id": "city", "mood": "tense", "say": "Ten seconds to *impact*. Nobody has *noticed*.", "after": 2.3 },
+    { "id": "size", "mood": "awe", "say": "This is the *Moon*. This is *Earth*. *Jupiter*. And this... is the *Sun*.", "after": 1.5 },
+    { "id": "race", "mood": "neutral", "say": "Same ball. Same height. Three *worlds*. Who lands *first*?", "after": 2.1 },
+    { "id": "toon", "mood": "shock", "say": "Houston? I think I let *go* of something!", "after": 1.5, "voice": { "pitch": 2.6, "room": 0.15, "speed": 1.0 } },
+    { "id": "chat", "mood": "hush", "say": "It's three in the morning. Your phone *buzzes*. The message... is from *you*.", "after": 1.7 }
+  ]
+}

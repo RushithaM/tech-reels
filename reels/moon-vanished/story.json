@@ -1,0 +1,13 @@
+{
+  "title": "What if the Moon vanished tonight?",
+  "lines": [
+    { "id": "hook",   "mood": "hush",   "say": "What if the *Moon*... *vanished*... tonight?", "after": 1.15 },
+    { "id": "gone",   "mood": "shock",  "say": "*Gone!*", "after": 0.5 },
+    { "id": "dark",   "mood": "dread",  "say": "First, the *dark*. Only stars. Every night... *forever*.", "after": 0.35 },
+    { "id": "tides",  "mood": "tense",  "say": "Then the sea goes quiet. Tides shrink to about *a third!*", "after": 0.3 },
+    { "id": "coast",  "mood": "sad",    "say": "Coastlines that need that rhythm... start to *fail*.", "after": 0.35 },
+    { "id": "danger", "mood": "alarm",  "say": "But the real danger is *slow!* The Moon helps hold our planet *steady*.", "after": 0.25 },
+    { "id": "tip",    "mood": "dread",  "say": "Without it, over *millions* of years... Earth could start to *tip*.", "after": 0.6 },
+    { "id": "awe",    "mood": "awe",    "say": "So look up tonight. That quiet light... is holding us in *place*.", "after": 0.9 }
+  ]
+}

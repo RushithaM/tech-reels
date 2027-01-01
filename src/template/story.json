@@ -1,0 +1,8 @@
+{
+  "title": "What if ...?",
+  "lines": [
+    { "id": "hook", "mood": "hush", "say": "What if the *Sun*... went *out*?", "after": 0.9 },
+    { "id": "hit", "mood": "shock", "say": "*Darkness!*", "after": 0.5 },
+    { "id": "end", "mood": "awe", "say": "But not for another *eight minutes*.", "after": 0.9 }
+  ]
+}

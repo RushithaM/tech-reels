@@ -1,0 +1,24 @@
+{
+  "name": "tech-reels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Instagram reels where every frame, sound and caption is made by code.",
+  "scripts": {
+    "setup": "node src/setup.js",
+    "new": "node src/new.js",
+    "voice": "node src/cli.js voice",
+    "preview": "node src/cli.js preview",
+    "stills": "node src/cli.js stills",
+    "clip": "node src/cli.js clip",
+    "render": "node src/cli.js render"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0",
+    "sherpa-onnx-node": "1.12.40",
+    "three": "^0.188.0"
+  }
+}
