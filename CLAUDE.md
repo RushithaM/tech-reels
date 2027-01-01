@@ -8,9 +8,9 @@ This code is for one Instagram page: everyday tech, explained simply. The what-i
 | Voice | Friendly and quick |
 | Formula | Question, journey inside, surprising fact |
 | Language | English |
-| Accent colour | Not chosen yet. `torn-qr` uses a provisional orange, set once as `ACCENT` in its `scene.js` |
+| Accent colour | Orange `#f2681c`, set as `ACCENT` in each reel's `scene.js` |
 
-The samples are dark and use ember orange (#ff8240). Don't carry either into a tech reel. Until the owner picks an accent, ask. The orange is set in `src/stage/stage.js` (captions), `src/stage/kit.js`, `src/stage/city3d.js` and `src/stage/index.html`.
+The samples are dark and use ember orange (#ff8240). Don't carry either into a tech reel. That old orange is set in `src/stage/stage.js` (captions), `src/stage/kit.js`, `src/stage/city3d.js` and `src/stage/index.html`.
 
 The bright studio set is `src/stage/studio3d.js`. Reuse it, with `reels/torn-qr` as the example.
 

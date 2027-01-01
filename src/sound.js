@@ -7,7 +7,7 @@ const TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x));
 export const ramp = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 export class Mix {
-  constructor(duration) { this.n = Math.ceil(duration * RATE); this.duration = duration; this.L = new Float32Array(this.n); this.R = new Float32Array(this.n); this.rng = makeRng(); }
+  constructor(duration) { this.n = Math.ceil(duration * RATE); this.duration = duration; this.duckBy = 0.5; this.L = new Float32Array(this.n); this.R = new Float32Array(this.n); this.rng = makeRng(); }
   add(i, l, r = l) { if (i >= 0 && i < this.n) { this.L[i] += l; this.R[i] += r; } }
 
   // Slow chord that never resolves. level(t) is its volume over time.
@@ -68,6 +68,21 @@ export class Mix {
       this.add((at * RATE | 0) + i, v * (1 - pan) * 0.7, v * (1 + pan) * 0.7);
     }
   }
+  // Soft wooden note, for light music and small pops.
+  pluck(at, freq, gain = 0.12, pan = 0, decay = 0.28) {
+    for (let i = 0; i < decay * 5 * RATE; i++) {
+      const t = i / RATE, v = (Math.sin(TAU * freq * t) * Math.exp(-t / decay) + 0.35 * Math.sin(TAU * freq * 3.93 * t) * Math.exp(-t / (decay * 0.18)) + 0.12 * Math.sin(TAU * freq * 9.2 * t) * Math.exp(-t * 90)) * Math.min(1, t * 600) * gain;
+      this.add((at * RATE | 0) + i, v * (1 - pan), v * (1 + pan));
+    }
+  }
+  // Air rushing past: swells and fades, moving from one side to the other.
+  whoosh(at, len = 0.5, gain = 0.5, from = -0.6, to = 0.6) {
+    let a = 0, b = 0; for (let i = 0; i < len * RATE; i++) { const k = i / (len * RATE), e = Math.sin(Math.PI * k) ** 2, c = 0.04 + 0.22 * e; a += c * (this.rng() * 2 - 1 - a); b += 0.02 * (a - b); const v = (a - b) * e * gain, p = from + (to - from) * k; this.add((at * RATE | 0) + i, v * (1 - p), v * (1 + p)); }
+  }
+  // Paper tearing: many tiny crackles.
+  rip(at, len = 0.7, gain = 0.5, pan = 0.25) {
+    let a = 0, e = 0; for (let i = 0; i < len * RATE; i++) { const k = i / (len * RATE); if (this.rng() < 0.012 + 0.02 * k) e = 0.4 + 0.6 * this.rng(); e *= 0.9965; const n = this.rng() * 2 - 1; a += 0.3 * (n - a); const v = (n - a) * e * gain * Math.min(1, k * 20) * (1 - k ** 4); this.add((at * RATE | 0) + i, v * (1 - pan), v * (1 + pan)); }
+  }
   heartbeat(from, to, gain = 0.5, gap = 0.95) { for (let t = from; t < to; t += gap) { this.boom(t, gain, 90, 44, 0.5); this.boom(t + 0.2, gain * 0.65, 80, 42, 0.5); } }
 
   // Lowers the background while someone speaks, then lays the voice on top with its room echo.
@@ -75,7 +90,7 @@ export class Mix {
     const duck = new Float32Array(this.n);
     for (const p of pieces) { const s = p.at * RATE | 0; for (let i = -0.08 * RATE | 0; i < p.samples.length; i++) if (s + i >= 0 && s + i < this.n) duck[s + i] = 1; }
     let g = 0;
-    for (let i = 0; i < this.n; i++) { g += (duck[i] - g) * (duck[i] > g ? 0.0006 : 0.00008); const k = 1 - 0.5 * g; this.L[i] *= k; this.R[i] *= k; }
+    for (let i = 0; i < this.n; i++) { g += (duck[i] - g) * (duck[i] > g ? 0.0006 : 0.00008); const k = 1 - this.duckBy * g; this.L[i] *= k; this.R[i] *= k; }
     const taps = [0.023, 0.041, 0.067, 0.097, 0.139, 0.193, 0.271, 0.367, 0.491];
     for (const p of pieces) {
       const s = p.at * RATE | 0, x = p.samples; let lp = 0;

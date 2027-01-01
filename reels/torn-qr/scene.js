@@ -1,7 +1,7 @@
 import { ease, lerp, clamp, font } from '../../src/stage/stage.js';
 import { THREE, std, mesh, box, glass, metal, glow, panel, woodMaterial, createStudio, ready, makePhone, makeVault, INK, FONT, RoundedBoxGeometry } from '../../src/stage/studio3d.js';
 
-// PROVISIONAL accent: change it here and everything follows.
+// The page's accent colour.
 export const ACCENT = '#f2681c';
 const A3 = new THREE.Color(ACCENT).getHex(), GREEN = '#16a06a', INKS = '#16233f';
 export const theme = { accent: ACCENT, glow: 'rgba(255,255,255,.95)', ink: INKS, halo: 'rgba(255,255,255,.95)', dip: '#eef4f7' };
@@ -93,11 +93,12 @@ export function shots(line, timeline) {
   const L = Object.fromEntries(timeline.lines.map((l) => [l.id, l])), at = (id, w) => (L[id].words.find((q) => q.text.toLowerCase().startsWith(w)) ?? L[id]).start, bankAt = L.bank.words.find((q) => q.text === 'bank').start - 0.25, ticked = at('hook', 'payment');
   const tear = (w, k, t) => { const e = out(k); w.strip.position.set(1.75 + e * 0.55, Y(20) - 0.1 * e - 0.25 * e * e, 0.16 + e * 1.5); w.strip.rotation.set(0.25 * e, -0.95 * e + 0.04 * Math.sin(t * 2), -0.42 * e + 0.03 * Math.sin(t * 1.7)); };
   const shop = (w) => { w.chai.position.set(-2.35, 0, 2.0); w.speaker.position.set(2.1, 0, 2.3); w.speaker.rotation.y = -0.35; w.speaker.userData.led.material.color.set(0x22d38a).multiplyScalar(0.5); };
+  const cut = { fadeIn: 0, fadeOut: 0 }; // straight cuts: no pale flash between shots
   return [
     { // 1. The rip, mid-scan
-      start: 0, fadeIn: 0.01,
+      start: 0, fadeIn: 0,
       frame: ({ world: w, t }) => { w.show('shop', 'strip', 'phone'); shop(w); w.code.userData.pose(); tear(w, 0.12 + t / 1.1, t); const d = back((t - ticked) / 0.3); w.phone.position.set(-1.45, 1.5 + 0.04 * Math.sin(t * 2), 3.6); w.phone.rotation.set(-0.16, 0.32, 0.06); w.phone.scale.setScalar(0.72); w.phone.userData.open(0); w.phone.userData.screen.redraw({ mode: 'scan', done: t > ticked ? +Math.max(0.01, d).toFixed(2) : 0 }); const k = out(t / 1.2); w.view([1.5 - 0.3 * k, 4.3, 18.4 - k * 0.6], [0.2, 1.75, 0], { fov: 40, shake: 0.03 * Math.exp(-t * 6), t }); },
-      overlay: ({ ctx, t }) => steps(ctx, 1, { q: 1, t, a: ease(0, 0.25, t) }),
+      overlay: ({ ctx, t }) => steps(ctx, 1, { q: 1, t }),
     },
     { // 2. Three corner squares rise, a grid snaps between them
       start: L.find.start - 0.15, blur: 2,
@@ -122,7 +123,7 @@ export function shots(line, timeline) {
     { // 5. The shop's bank adds twenty, and the speaker calls it out
       start: L.paid.start - 0.12, blur: 2,
       frame: ({ world: w, since, t }) => { w.show('bank'); w.mine.visible = false; w.theirs.visible = w.speaker2.visible = true; w.theirs.position.set(-0.35, 0, -0.9); w.theirs.scale.setScalar(1.0); w.theirs.rotation.y = -0.22; w.theirs.userData.turn(-Math.min(t, L.paid.end + 0.1) * 2.4); const k = ease(0.5, 1.0, since), on = t > at('paid', 'paid'); w.theirs.userData.plate.redraw({ name: "Shop's bank", money: `₹${Math.round(lerp(1240, 1260, k)).toLocaleString('en-IN')}`, hot: k > 0 ? '#8df0c2' : '#fff' }); const pop = on ? Math.exp(-(t - at('paid', 'paid')) * 5) : 0; w.speaker2.position.set(1.2, 0, 1.1); w.speaker2.scale.setScalar(1.0 + 0.12 * pop); w.speaker2.rotation.y = -0.25; w.speaker2.userData.led.material.color.set(0x22d38a).multiplyScalar(on ? 2.4 : 0.4); if (on) w.lights = [{ p: [1.2, 0.5, 1.9], k: 0.25 }]; const e = out(since / 0.4); w.view([lerp(-5, 0.7, e), 3.5, 15.4], [lerp(-3, 0.1, e), 1.4, 0], { fov: 39 }); },
-      overlay: ({ ctx, t, since, world: w }) => { const on = at('paid', 'paid'); steps(ctx, 4, { q: 1, t }); const p = w.project([-1.6, 3.2, 0.3]); badge(ctx, '+ ₹20', p[0], p[1] - 46 * out((since - 0.5) / 0.5), { bg: GREEN, size: 66, a: ease(0.5, 0.65, since) }); if (t > on) { const s = w.project([1.2, 1.35, 1.5]); ctx.save(); ctx.strokeStyle = GREEN; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const q = ((t - on) * 1.5 + i / 3) % 1; ctx.globalAlpha = (1 - q) * clamp((L.paid.end + 0.35 - t) * 4); ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(s[0], s[1] + 20, 60 + q * 130, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke(); } ctx.restore(); } },
+      overlay: ({ ctx, t, since, world: w }) => { const on = at('paid', 'paid'); steps(ctx, 4, { q: 1, t }); const p = w.project([-1.75, 2.5, 0.3]); badge(ctx, '+ ₹20', p[0], p[1] - 46 * out((since - 0.5) / 0.5), { bg: GREEN, size: 66, a: ease(0.5, 0.65, since) }); if (t > on) { const s = w.project([1.2, 1.35, 1.5]); ctx.save(); ctx.strokeStyle = GREEN; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const q = ((t - on) * 1.5 + i / 3) % 1; ctx.globalAlpha = (1 - q) * clamp((L.paid.end + 0.35 - t) * 4); ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(s[0], s[1] + 20, 60 + q * 130, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke(); } ctx.restore(); } },
     },
     { // 6. Rewind. Part of the address was never there.
       start: L.missing.start - 0.2, fadeIn: 0.25,
@@ -144,11 +145,11 @@ export function shots(line, timeline) {
       overlay: ({ ctx, t, since, world: w }) => { steps(ctx, 4, { repair: true, t }); w.tough.forEach((g, i) => { const p = w.project([g.position.x, i === 2 ? 0.72 : 5.45, g.position.z + (i === 2 ? 0.6 : 0)]); badge(ctx, `${g.userData.pct}% data lost`, p[0], p[1], { bg: GREEN, size: i === 2 ? 52 : 38, tk: true, a: ease(0.3 + i * 0.45, 0.5 + i * 0.45, since) }); }); },
     },
     { // 8b. A fresh code starts to tear: back to the beginning
-      start: L.third.end + 0.12, fadeOut: 0.01,
+      start: L.third.end + 0.12, fadeOut: 0,
       frame: ({ world: w, since, t }) => { w.show('shop', 'fresh', 'phone'); shop(w); w.phone.position.set(-1.45, 1.5, 3.6); w.phone.rotation.set(-0.16, 0.32, 0.06); w.phone.scale.setScalar(0.72); w.phone.userData.open(0); w.phone.userData.screen.redraw({ mode: 'scan', done: 0 }); w.code.userData.pose(); if (since > 0.33) { w.code.visible = true; w.fresh.visible = false; w.strip.visible = true; tear(w, (since - 0.33) * 0.35, t); } w.view([1.5, 4.3, 18.4], [0.2, 1.75, 0], { fov: 40 }); },
       overlay: ({ ctx, t }) => steps(ctx, 1, { q: 1, t }),
     },
-  ];
+  ].map((s) => ({ ...cut, ...s }));
 }
 
 const gone = []; for (let y = 11; y < 30; y++) for (let x = 30; x < 41; x++) if (DAMAGE.side.gone(x, y)) gone.push([x, y]);
