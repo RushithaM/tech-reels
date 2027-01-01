@@ -18,6 +18,12 @@ export const MOODS = {
   sad:     { whisper: 0.35, speed: 0.91, pitch: -0.8, gain: 0.95, room: 0.16, pause: 0.3 },
   alarm:   { whisper: 0.0, speed: 1.08, pitch: 1.0, gain: 1.12, room: 0.08, pause: 0.2 },
   awe:     { whisper: 0.42, speed: 0.87, pitch: 0.4, gain: 0.98, room: 0.28, pause: 0.3 },
+  // Lighter moods for the tech page: little or no whisper, a dry room and quicker beats.
+  bright:  { whisper: 0.0, speed: 1.08, pitch: 0.7, gain: 1.05, room: 0.05, pause: 0.16 },
+  curious: { whisper: 0.12, speed: 1.0, pitch: 0.5, gain: 1.0, room: 0.07, pause: 0.24 },
+  delight: { whisper: 0.0, speed: 1.02, pitch: 1.3, gain: 1.14, room: 0.1, pause: 0.2 },
+  secret:  { whisper: 0.5, speed: 0.92, pitch: -0.3, gain: 0.95, room: 0.14, pause: 0.42 },
+  wonder:  { whisper: 0.2, speed: 1.0, pitch: 0.5, gain: 1.03, room: 0.14, pause: 0.26 },
 };
 
 const BELLA = 1, NICOLE = 2, VOICES = 11, FIRST_FREE = 3;
