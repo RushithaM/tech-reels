@@ -66,7 +66,7 @@ export async function render(reel, duration, { from: begin = 0, to: finish = dur
   } finally { server.close(); }
   const list = path.join(dir, 'parts.txt'), final = path.join(dir, `${name}.mp4`); fs.writeFileSync(list, parts.map((p) => `file '${path.basename(p)}'`).join('\n'));
   // Loudness matching that changes over time would make a loop's join audible, so a loop gets one fixed gain and a limiter.
-  const level = loop ? `volume=${await loopGain(path.join(dir, 'audio.wav'))}dB,alimiter=limit=0.84:level=false` : 'loudnorm=I=-14:TP=-1.5:LRA=11';
+  const level = loop ? `volume=${await loopGain(path.join(dir, 'audio.wav'))}dB,alimiter=limit=0.7:level=false` : 'loudnorm=I=-14:TP=-1.5:LRA=11';
   await run(['-f', 'concat', '-safe', '0', '-i', list, '-ss', `${first / FPS}`, '-i', path.join(dir, 'audio.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', level, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', final]).done;
   [...parts, list].forEach((f) => fs.rmSync(f)); return final;
 }
