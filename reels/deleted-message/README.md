@@ -5,7 +5,7 @@ Spot the Difference, 38 seconds. Concept and script approved; stills are waiting
 **Sources**
 
 - WhatsApp deletes a message from its servers once it is delivered, and keeps an undelivered one encrypted for up to 30 days: https://www.whatsapp.com/legal/privacy-policy?lang=en
-- "Delete for everyone" can fail, and WhatsApp does not notify you: WhatsApp Help Center, "How to delete messages".
+- "Delete for everyone" can fail, and WhatsApp does not notify you: https://faq.whatsapp.com/1370476507114859/?cms_platform=android
 
 **Simplified on purpose**
 
