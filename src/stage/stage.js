@@ -39,7 +39,7 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
   const line = (id) => timeline.lines.find((l) => l.id === id) ?? (() => { throw new Error(`No line called "${id}" in story.json`); })();
   const word = (id, text) => line(id).words.find((w) => w.text.toLowerCase().startsWith(text.toLowerCase())) ?? line(id);
   const shots = scene.shots(line, timeline).map((s, i, all) => ({ ...s, end: all[i + 1]?.start ?? timeline.duration }));
-  const captions = chunk(timeline), theme = { accent: EMBER, glow: 'rgba(255,110,40,.75)', ink: '#fff', halo: 'rgba(0,2,8,.95)', dip: '#020308', ...scene.theme };
+  const captions = chunk(timeline), theme = { accent: EMBER, glow: 'rgba(255,110,40,.75)', ink: '#fff', halo: 'rgba(0,2,8,.95)', dip: '#020308', captionY: 1325, captionSize: 104, band: null, ...scene.theme };
 
   const soft = document.createElement('canvas'); soft.width = W; soft.height = H; const softCtx = soft.getContext('2d');
   // blur = how many instants are averaged into each frame. 1 is quick for previews, 6 or more for the real thing.
@@ -88,13 +88,14 @@ function chunk(timeline) {
 function drawCaption(ctx, captions, t, theme) {
   const c = captions.find((k) => t >= k.start - 0.04 && t < k.until - 0.04); if (!c) return;
   const loud = c.mood === 'shock' || c.mood === 'alarm', age = t - c.start + 0.04;
-  let size = c.mood === 'shock' && c.words.length === 1 ? 210 : 104;
+  let size = c.mood === 'shock' && c.words.length === 1 ? theme.captionSize * 2 : theme.captionSize;
   ctx.font = font(size); ctx.letterSpacing = '-2px';
   const MAXW = 860, text = (w) => w.text.replace(/\.{3}|[.,:;]$/g, '');
   const lay = () => { const sp = size * 0.24, rows = [[]]; let x = 0; for (const w of c.words) { const m = ctx.measureText(text(w)).width; if (x && x + m > MAXW) { rows.push([]); x = 0; } rows.at(-1).push({ w, x, m }); x += m + sp; } return rows; };
   const widest = Math.max(...c.words.map((w) => ctx.measureText(text(w)).width)); if (widest > MAXW) { size *= MAXW / widest; ctx.font = font(size); }
-  const rows = lay(), lh = size * 1.06, cy = 1325, pop = loud ? 1 + 0.22 * Math.exp(-age * 14) : 1;
+  const rows = lay(), lh = size * 1.06, cy = theme.captionY, pop = loud ? 1 + 0.22 * Math.exp(-age * 14) : 1;
   const shake = loud ? Math.exp(-age * 7) * 14 : 0;
+  if (theme.band) { const h = rows.length * lh / 2 + 75, g = ctx.createLinearGradient(0, cy - h, 0, cy + h); [[0, 0], [0.35, 1], [0.65, 1], [1, 0]].forEach(([k, a]) => g.addColorStop(k, `rgba(${theme.band},${a * 0.62})`)); ctx.fillStyle = g; ctx.fillRect(0, cy - h, W, h * 2); }
   ctx.save(); ctx.translate(W / 2 + Math.sin(age * 90) * shake, cy + Math.cos(age * 77) * shake); ctx.scale(pop, pop);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   rows.forEach((r, i) => {
