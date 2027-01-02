@@ -1,0 +1,113 @@
+{
+ "title": "deleted-message",
+ "leadIn": 0.3,
+ "lines": [
+  {
+   "id": "hook",
+   "mood": "curious",
+   "say": "You *deleted* it. Phew! But look... they can still *see* it.",
+   "after": 0.9,
+   "voice": [
+    {
+     "pitch": 0.6,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 2,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 0.8,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "where",
+   "mood": "bright",
+   "say": "So where do deleted WhatsApp messages actually *go*? There must be a giant *bin* somewhere!",
+   "after": 0.9,
+   "voice": [
+    {
+     "pitch": 1.2,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 2,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "sealed",
+   "mood": "bright",
+   "say": "Your message travels in a *sealed* envelope, and waits on a shelf.",
+   "after": 0.85,
+   "voice": {
+    "pitch": 0.6,
+    "speed": 0.9,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "picked",
+   "mood": "bright",
+   "say": "The moment their phone picks it up... the shelf copy is *gone*.",
+   "after": 0.9,
+   "voice": {
+    "pitch": 1,
+    "speed": 0.9,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "bin",
+   "mood": "secret",
+   "say": "So we open the door to the bin. And it's... *empty*.",
+   "after": 1.3,
+   "voice": {
+    "pitch": -0.6,
+    "speed": 0.92,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "phones",
+   "mood": "wonder",
+   "say": "There is no bin. The message only ever *lived* on your two phones.",
+   "after": 0.9,
+   "voice": {
+    "pitch": 1,
+    "speed": 0.9,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "eraser",
+   "mood": "bright",
+   "say": "So delete for everyone has to reach *their* phone too.",
+   "after": 0.85,
+   "voice": {
+    "pitch": 0.9,
+    "speed": 0.9,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "fail",
+   "mood": "secret",
+   "say": "And if it doesn't make it? WhatsApp won't *tell* you.",
+   "after": 0.9,
+   "voice": {
+    "pitch": -0.4,
+    "speed": 0.94,
+    "pause": 0.35
+   }
+  }
+ ]
+}
