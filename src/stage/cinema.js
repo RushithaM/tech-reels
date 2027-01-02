@@ -43,7 +43,7 @@ float h13(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.
 float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),mix(mix(h13(i+vec3(0,0,1)),h13(i+vec3(1,0,1)),f.x),mix(h13(i+vec3(0,1,1)),h13(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float f3(vec3 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n3(p); p=p*2.03+7.1; a*=.5; } return s; }`;
 const SKY = `${NOISE3}
-uniform vec3 zenith,horizon,warm,moonDir,cityGlow; uniform float time,cloud,stars;
+uniform vec3 zenith,horizon,warm,moonDir,cityGlow; uniform float time,cloud,stars,softbox;
 vec3 sky(vec3 n,float crisp){
   float y=max(n.y,0.), f=smoothstep(.35,-1.,n.z);
   vec3 c=mix(horizon,zenith,pow(y,.42))+warm*f*(exp(-y*8.)*.62+exp(-y*3.)*.20);
@@ -52,6 +52,7 @@ vec3 sky(vec3 n,float crisp){
   float md=max(dot(n,moonDir),0.); vec3 lit=horizon*1.1+warm*f*(.50*exp(-y*3.2)+.10)+vec3(.55,.66,.95)*(.05+.9*pow(md,8.));
   c=mix(c,lit*(.35+1.0*smoothstep(.35,.75,b)),d*.82);
   c+=vec3(.85,.92,1.1)*(smoothstep(.99955,.99968,md)*38.+pow(md,900.)*1.6+pow(md,60.)*.10)*(1.-d*.85);
+  if(softbox>0.){ vec3 L=normalize(vec3(-.75,.5,.55)),R=normalize(vec3(.9,.25,.3)),T=vec3(0.,1.,0.); c+=softbox*(smoothstep(.80,.90,dot(n,L))*vec3(1.,.97,.92)*3.+smoothstep(.90,.95,dot(n,R))*vec3(.86,.94,1.)*2.+smoothstep(.86,.95,dot(n,T))*1.4); }
   if(n.y<0.) c=mix(c,cityGlow*(.35+.65*n3(n*9.)),smoothstep(0.,-.10,n.y));
   return c; }`;
 
@@ -68,7 +69,7 @@ export function createCinema(renderer, scene, camera, moon, { width = 1080, heig
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const V = (a) => new THREE.Vector3(...a), FLAT = 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
 
-  const skyU = { zenith: { value: V(mood.zenith ?? [0.0035, 0.007, 0.020]) }, horizon: { value: V(mood.horizon ?? [0.026, 0.034, 0.070]) }, warm: { value: V(mood.warm ?? [0.62, 0.19, 0.06]) }, cityGlow: { value: V(mood.cityGlow ?? [0.09, 0.052, 0.032]) }, moonDir: { value: V([0.4, 0.75, 0.35]).normalize() }, time: { value: 0 }, cloud: { value: mood.cloud ?? 0.62 }, stars: { value: mood.stars ?? 1 } };
+  const skyU = { zenith: { value: V(mood.zenith ?? [0.0035, 0.007, 0.020]) }, horizon: { value: V(mood.horizon ?? [0.026, 0.034, 0.070]) }, warm: { value: V(mood.warm ?? [0.62, 0.19, 0.06]) }, cityGlow: { value: V(mood.cityGlow ?? [0.09, 0.052, 0.032]) }, moonDir: { value: V([0.4, 0.75, 0.35]).normalize() }, time: { value: 0 }, cloud: { value: mood.cloud ?? 0.62 }, stars: { value: mood.stars ?? 1 }, softbox: { value: mood.softbox ?? 0 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; ${SKY} void main(){ gl_FragColor=vec4(sky(normalize(d),1.),1.); }` })); dome.renderOrder = -1; scene.add(dome);
   const pano = new THREE.WebGLRenderTarget(1024, 512, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter }), panoQuad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: skyU, vertexShader: FLAT, fragmentShader: `varying vec2 v; ${SKY} void main(){ float a=(v.x-.5)*6.28318,b=(v.y-.5)*3.14159; gl_FragColor=vec4(sky(vec3(cos(a)*cos(b),sin(b),sin(a)*cos(b)),0.),1.); }` })), pmrem = new THREE.PMREMGenerator(renderer); let env = null;
   function relight() { skyU.moonDir.value.copy(moon.position).sub(moon.target.position).normalize(); renderer.setRenderTarget(pano); panoQuad.render(renderer); renderer.setRenderTarget(null); pano.texture.mapping = THREE.EquirectangularReflectionMapping; env?.dispose(); env = pmrem.fromEquirectangular(pano.texture); scene.environment = env.texture; }
@@ -76,33 +77,33 @@ export function createCinema(renderer, scene, camera, moon, { width = 1080, heig
   const lightU = { lamp: { value: Array.from({ length: LN }, () => new THREE.Vector4()) }, lampColor: { value: new THREE.Vector3(1, 0.56, 0.25) }, beam: { value: Array.from({ length: BN }, () => new THREE.Vector4()) }, beamDir: { value: Array.from({ length: BN }, () => new THREE.Vector3(0, 0, 1)) } };
   // floating dust that brightens where light falls on it
   const N = 1500, pg = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), sd = new Float32Array(N); for (let i = 0; i < N; i++) { pos[i * 3] = hash(i, 1, 5) * 16; pos[i * 3 + 1] = hash(i, 2, 5) * 16; pos[i * 3 + 2] = hash(i, 3, 5) * 16; sd[i] = hash(i, 4, 5); } pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('sd', new THREE.BufferAttribute(sd, 1));
-  const moteU = { ...lightU, time: { value: 0 }, eye: { value: new THREE.Vector3() }, lift: { value: 0 }, amount: { value: 1 } }, motes = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: moteU,
-    vertexShader: `attribute float sd; uniform float time,lift,amount; uniform vec3 eye; varying vec3 c; ${LIGHTS}${LAMPLIGHT} void main(){ vec3 p=position+vec3(sin(time*.35+sd*40.)*.5+time*.10,sin(time*.28+sd*70.)*.35-time*.04+lift*(.5+sd),cos(time*.31+sd*55.)*.5); vec3 o=eye-vec3(8.); p=mod(p-o,16.)+o; vec3 rd=normalize(p-eye); vec4 m=viewMatrix*vec4(p,1.); float z=-m.z; c=(lampsAt(p,rd)*.55+vec3(.10,.13,.20)*.5)*amount*(.3+sd)*smoothstep(.5,1.6,z)*smoothstep(8.,5.,z)*step(.02,p.y); gl_Position=projectionMatrix*m; gl_PointSize=clamp((5.+14.*sd*sd)/z,1.5,15.); }`,
+  const moteU = { ...lightU, time: { value: 0 }, eye: { value: new THREE.Vector3() }, lift: { value: 0 }, amount: { value: 1 }, span: { value: mood.moteSpan ?? 16 }, big: { value: mood.moteSize ?? 1 }, moteTint: { value: V(mood.moteTint ?? [0.05, 0.065, 0.1]) } }, motes = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: moteU,
+    vertexShader: `attribute float sd; uniform float time,lift,amount; uniform vec3 eye,moteTint; uniform float span,big; varying vec3 c; ${LIGHTS}${LAMPLIGHT} void main(){ vec3 p=position*span/16.+vec3(sin(time*.35+sd*40.)*.5+time*.10,sin(time*.28+sd*70.)*.35-time*.04+lift*(.5+sd),cos(time*.31+sd*55.)*.5); vec3 o=eye-vec3(span*.5); p=mod(p-o,span)+o; vec3 rd=normalize(p-eye); vec4 m=viewMatrix*vec4(p,1.); float z=-m.z; c=(lampsAt(p,rd)*.55+moteTint)*amount*(.3+sd)*smoothstep(.5,1.6,z)*smoothstep(span*.5,span*.3125,z)*step(.02,p.y); gl_Position=projectionMatrix*m; gl_PointSize=clamp((5.+14.*sd*sd)*big*span/16./z,1.5,15.); }`,
     fragmentShader: 'varying vec3 c; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(c*smoothstep(.5,.05,r),1.); }' })); motes.frustumCulled = false; scene.add(motes);
 
   const shot = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType }); shot.depthTexture = new THREE.DepthTexture(width, height, THREE.UnsignedIntType);
   const sum = new THREE.WebGLRenderTarget(width, height, { type: THREE.FloatType, depthBuffer: false }), vol = new THREE.WebGLRenderTarget(width / 3, height / 3, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const add = new FullScreenQuad(new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { tex: { value: shot.texture }, k: { value: 1 } }, vertexShader: FLAT, fragmentShader: 'varying vec2 v; uniform sampler2D tex; uniform float k; void main(){ gl_FragColor=vec4(min(texture2D(tex,v).rgb,vec3(24.))*k,k); }' }));
-  const volU = { ...lightU, depth: { value: shot.depthTexture }, moonMap: { value: null }, moonMat: { value: new THREE.Matrix4() }, moonDir: skyU.moonDir, invP: { value: new THREE.Matrix4() }, camW: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, time: { value: 0 }, haze: { value: 1 }, hasMoon: { value: 0 } };
-  const volQuad = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: volU, vertexShader: FLAT, fragmentShader: `precision highp sampler2DShadow; varying vec2 v; uniform sampler2D depth; uniform sampler2DShadow moonMap; uniform mat4 moonMat,invP,camW; uniform vec3 eye,moonDir; uniform float time,haze,hasMoon; ${NOISE3}${LIGHTS}${LAMPLIGHT}
+  const volU = { ...lightU, depth: { value: shot.depthTexture }, moonMap: { value: null }, moonMat: { value: new THREE.Matrix4() }, moonDir: skyU.moonDir, invP: { value: new THREE.Matrix4() }, camW: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, time: { value: 0 }, haze: { value: 1 }, hazeTint: { value: V(mood.hazeTint ?? [0.34, 0.44, 0.72]) }, hasMoon: { value: 0 } };
+  const volQuad = new FullScreenQuad(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: volU, vertexShader: FLAT, fragmentShader: `precision highp sampler2DShadow; varying vec2 v; uniform sampler2D depth; uniform sampler2DShadow moonMap; uniform mat4 moonMat,invP,camW; uniform vec3 eye,moonDir; uniform float time,haze,hasMoon; uniform vec3 hazeTint; ${NOISE3}${LIGHTS}${LAMPLIGHT}
     void main(){ float z=texture2D(depth,v).r; vec4 e=invP*vec4(v*2.-1.,z*2.-1.,1.); e.xyz/=e.w; vec3 w=(camW*vec4(e.xyz,1.)).xyz-eye; float L=min(length(w),62.); vec3 rd=normalize(w),s=vec3(0.); float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
       const int N=18; float prev=0.; for(int i=0;i<N;i++){ float a=(float(i)+j)/float(N); float t=L*a*a; vec3 p=eye+rd*t; float dt=t-prev; prev=t; float den=(.35+1.3*n3(p*.32+vec3(time*.14,-time*.05,time*.09)))*exp(-max(p.y,0.)*.055)*haze;
         float m=.25; if(hasMoon>.5){ vec4 q=moonMat*vec4(p,1.); q.xyz/=q.w; if(all(greaterThan(q.xyz,vec3(0.)))&&all(lessThan(q.xyz,vec3(1.)))) m=texture(moonMap,vec3(q.xy,q.z-.002)); }
-        float ph=.35+1.1*pow(max(dot(rd,moonDir),0.),4.); s+=(lampsAt(p,rd)*.46+vec3(.34,.44,.72)*m*ph*.20)*den*dt*.030*exp(-t*.018); }
+        float ph=.35+1.1*pow(max(dot(rd,moonDir),0.),4.); s+=(lampsAt(p,rd)*.46+hazeTint*m*ph*.20)*den*dt*.030*exp(-t*.018); }
       gl_FragColor=vec4(s,-e.z); }` }));
 
   const blank = { tDiffuse: { value: null } };
   const combine = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { ...blank, img: { value: sum.texture }, vol: { value: vol.texture }, depth: { value: shot.depthTexture }, px: { value: new THREE.Vector2(3 / width, 3 / height) }, invP: volU.invP }, vertexShader: FLAT, fragmentShader: `varying vec2 v; uniform sampler2D img,vol,depth; uniform vec2 px; uniform mat4 invP;
     void main(){ vec4 e=invP*vec4(v*2.-1.,texture2D(depth,v).r*2.-1.,1.); float z=-e.z/e.w; vec3 s=vec3(0.); float n=0.; for(int y=-1;y<=2;y++) for(int x=-1;x<=2;x++){ vec4 q=texture2D(vol,v+(vec2(x,y)-.5)*px); float k=1./(.04+abs(min(q.a,70.)-min(z,70.))/(1.+z*.25)); s+=q.rgb*k; n+=k; } gl_FragColor=vec4(texture2D(img,v).rgb+s/n,1.); }` }));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), 0.40, 0.6, 0.95);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(width / 2, height / 2), mood.bloom ?? 0.40, 0.6, mood.bloomFrom ?? 0.95);
   /* ---------- 5. Filmic grade ---------- */
-  const grade = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { ...blank, time: { value: 0 }, flash: { value: 0 }, cold: { value: 0 } }, vertexShader: FLAT, fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform float time,flash,cold; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)+fract(time*vec2(.371,.713))); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-    void main(){ vec2 o=(v-.5)*dot(v-.5,v-.5)*.010; vec3 c=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b); float l=dot(c,vec3(.2126,.7152,.0722));
+  const grade = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { ...blank, time: { value: 0 }, flash: { value: 0 }, cold: { value: 0 }, day: { value: mood.day ?? 0 } }, vertexShader: FLAT, fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform float time,flash,cold,day; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)+fract(time*vec2(.371,.713))); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+    void main(){ vec2 o=(v-.5)*dot(v-.5,v-.5)*(.010-.007*day); vec3 c=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b); float l=dot(c,vec3(.2126,.7152,.0722));
       c=mix(c,l*vec3(.72,.92,1.2),cold*.45);
-      c+=vec3(-.010,.004,.020)*(1.-smoothstep(0.,.35,l));                 // teal in the shadows
+      c+=vec3(-.010,.004,.020)*(1.-.5*day)*(1.-smoothstep(0.,.35,l));                 // teal in the shadows
       c*=mix(vec3(1.),vec3(1.05,1.,.93),smoothstep(.35,.9,l));            // amber in the highlights
       c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.10); c=mix(c,c*c*(3.-2.*c),.30); // richer colour, soft S-curve
-      c*=1.-.40*smoothstep(.35,.95,length((v-.5)*vec2(.95,1.05))); c+=flash;
+      c*=1.-(.40-.28*day)*smoothstep(.35,.95,length((v-.5)*vec2(.95,1.05))); c+=flash;
       c+=(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+9.7)-1.)*.020*(1.-.6*l); gl_FragColor=vec4(max(c,0.),1.); }` }));
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, depthBuffer: false })); composer.setPixelRatio(1); composer.setSize(width, height); for (const p of [combine, bloom, new OutputPass(), grade]) composer.addPass(p);
 

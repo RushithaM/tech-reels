@@ -1,0 +1,14 @@
+{
+  "title": "How does a cab app find your driver?",
+  "leadIn": 0.3,
+  "lines": [
+    { "id": "hook", "mood": "curious", "say": "You tap *Book*. Thousands of cars are out there! Which one is *yours*?", "after": 0.6, "voice": [{ "pitch": 0.6, "speed": 0.94 }, { "pitch": 1.8, "speed": 0.96, "pause": 0.3 }, { "pitch": 2.3, "speed": 0.92, "pause": 0.4 }] },
+    { "id": "hex", "mood": "bright", "say": "Checking every car is *slow*. So apps like Uber turn the map into *hexagons*!", "after": 0.55, "voice": [{ "pitch": 0.3, "speed": 0.94 }, { "pitch": 1.8, "speed": 0.96, "pause": 0.35 }] },
+    { "id": "near", "mood": "bright", "say": "Only the tiles around *you* light up. Now it's just a few cars.", "after": 0.55, "voice": [{ "pitch": 1.4, "speed": 0.94 }, { "pitch": 0.5, "speed": 0.94, "pause": 0.35 }] },
+    { "id": "river", "mood": "curious", "say": "So the closest one wins? *Nope!* It's across the river.", "after": 0.5, "voice": [{ "pitch": 2.0, "speed": 0.95 }, { "pitch": 2.8, "speed": 0.9, "gain": 1.2, "pause": 0.4 }, { "pitch": 0.4, "speed": 0.94, "pause": 0.3 }] },
+    { "id": "found", "mood": "delight", "say": "The app compares *minutes*, not just distance. *Found* you one!", "after": 1.0, "voice": [{ "pitch": 1.2, "speed": 0.95 }, { "pitch": 3, "speed": 0.95, "gain": 1.2, "pause": 0.35 }] },
+    { "id": "globe", "mood": "secret", "say": "But wait... hexagons can't cover a whole *globe*.", "after": 0.6 },
+    { "id": "pent", "mood": "wonder", "say": "So Uber's map needs twelve *pentagons*...", "after": 0.35, "voice": { "pitch": 0.9, "speed": 0.96 } },
+    { "id": "ocean", "mood": "wonder", "say": "And all twelve are hidden in the *ocean*!", "after": 0.9, "voice": { "pitch": 2.3, "speed": 1.0 } }
+  ]
+}

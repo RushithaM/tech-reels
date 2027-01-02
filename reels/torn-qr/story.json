@@ -1,0 +1,14 @@
+{
+  "title": "How does a torn QR code still work?",
+  "leadIn": 0.3,
+  "lines": [
+    { "id": "hook", "mood": "curious", "say": "This QR code is *torn*! So how did the payment still go *through*?", "after": 0.6, "voice": [{ "pitch": 0.4, "speed": 0.94, "pause": 0.4 }, { "pitch": 2.2, "speed": 0.92, "pause": 0.4 }] },
+    { "id": "find", "mood": "bright", "say": "Your camera finds the three big *squares*, and lines everything up.", "after": 0.55, "voice": { "speed": 0.94 } },
+    { "id": "read", "mood": "bright", "say": "Inside is just an *address*: who to pay.", "after": 0.6, "voice": { "pitch": 0.3, "speed": 0.84 } },
+    { "id": "bank", "mood": "bright", "say": "Your PIN gets *scrambled*! Your bank takes off twenty.", "after": 0.5, "voice": [{ "pitch": 1.9, "speed": 0.93 }, { "pitch": 0.5, "speed": 0.94, "pause": 0.4 }] },
+    { "id": "paid", "mood": "delight", "say": "The shop's bank adds twenty. *Paid!*", "after": 1.1, "voice": [{ "pitch": 1.4, "speed": 0.94 }, { "pitch": 3, "speed": 0.9, "gain": 1.25, "pause": 0.35 }] },
+    { "id": "missing", "mood": "secret", "say": "But wait... part of that address was *missing*.", "after": 0.6 },
+    { "id": "rebuild", "mood": "wonder", "say": "So the code hides *spare clues*! Your phone used them to *rebuild* it!", "after": 0.45, "voice": [{ "pitch": 0.8, "speed": 0.98 }, { "pitch": 2.2, "speed": 1.12 }] },
+    { "id": "third", "mood": "wonder", "say": "The toughest codes can lose nearly a *third*... and still work!", "after": 0.7, "voice": [{ "pitch": 0.6, "speed": 0.96 }, { "pitch": 2.4, "speed": 1.06 }] }
+  ]
+}

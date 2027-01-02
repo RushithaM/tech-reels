@@ -8,11 +8,11 @@ This code is for one Instagram page: everyday tech, explained simply. The what-i
 | Voice | Friendly and quick |
 | Formula | Question, journey inside, surprising fact |
 | Language | English |
-| Accent colour | Not chosen yet |
+| Accent colour | Orange `#f2681c`, set as `ACCENT` in each reel's `scene.js` |
 
-The samples are dark and use ember orange (#ff8240). Don't carry either into a tech reel. Until the owner picks an accent, ask. The orange is set in `src/stage/stage.js` (captions), `src/stage/kit.js`, `src/stage/city3d.js` and `src/stage/index.html`.
+The samples are dark and use ember orange (#ff8240). Don't carry either into a tech reel. That old orange is set in `src/stage/stage.js` (captions), `src/stage/kit.js`, `src/stage/city3d.js` and `src/stage/index.html`.
 
-The engine has a night city but no bright studio set yet. The first tech reel needs one built, so that later reels can reuse it.
+The bright studio set is `src/stage/studio3d.js`. Reuse it, with `reels/torn-qr` as the example.
 
 Get the owner's approval on the topic, script, voice and still pictures before building a full reel.
 
@@ -24,7 +24,7 @@ The owner wants all five of these, properly matched, in every video:
 4. **Volumetric light + particles**: add every visible light to the haze (`cars3d`, `extraLamps`), so beams match their source.
 5. **Filmic grade + motion blur**: always render through `world.draw`. Give fast shots `blur: 2`.
 
-New reels use the 3D engine (`world()` and `frame`). Copy `reels/gravity-off` as the starting point.
+New reels use the 3D engine (`world()` and `frame`). Copy `reels/torn-qr` as the starting point.
 
 ## Style
 

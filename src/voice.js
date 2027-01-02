@@ -18,6 +18,12 @@ export const MOODS = {
   sad:     { whisper: 0.35, speed: 0.91, pitch: -0.8, gain: 0.95, room: 0.16, pause: 0.3 },
   alarm:   { whisper: 0.0, speed: 1.08, pitch: 1.0, gain: 1.12, room: 0.08, pause: 0.2 },
   awe:     { whisper: 0.42, speed: 0.87, pitch: 0.4, gain: 0.98, room: 0.28, pause: 0.3 },
+  // Lighter moods for the tech page: little or no whisper, a dry room and quicker beats.
+  bright:  { whisper: 0.0, speed: 1.12, pitch: 1.3, gain: 1.06, room: 0.05, pause: 0.16 },
+  curious: { whisper: 0.08, speed: 1.02, pitch: 1.5, gain: 1.0, room: 0.07, pause: 0.26 },
+  delight: { whisper: 0.0, speed: 1.06, pitch: 2.2, gain: 1.18, room: 0.1, pause: 0.22 },
+  secret:  { whisper: 0.55, speed: 0.9, pitch: -1.0, gain: 0.95, room: 0.16, pause: 0.45 },
+  wonder:  { whisper: 0.15, speed: 1.02, pitch: 1.2, gain: 1.05, room: 0.14, pause: 0.28 },
 };
 
 const BELLA = 1, NICOLE = 2, VOICES = 11, FIRST_FREE = 3;
@@ -66,9 +72,11 @@ export function makeVoice(story) {
   const pieces = [], lines = [];
   let t = story.leadIn ?? 0.35;
   for (const l of story.lines) {
-    const m = { ...MOODS[l.mood ?? 'neutral'], ...l.voice }, start = t, words = [];
+    const start = t, words = [];
     const sentences = l.say.match(/[^.!?]+(?:[.!?]+\*?|$)/g).map((s) => s.trim()).filter(Boolean);
     sentences.forEach((s, i) => {
+      // "voice" can be one set of changes for the line, or a list with one set per sentence.
+      const m = { ...MOODS[l.mood ?? 'neutral'], ...(Array.isArray(l.voice) ? l.voice[i] : l.voice) };
       if (i) t += m.pause;
       const ratio = 2 ** (m.pitch / 12);
       // Speak slower by the pitch ratio, then play back faster: pitch moves, length stays.
@@ -83,7 +91,7 @@ export function makeVoice(story) {
         if (w.startsWith('*')) hot = true;
         const end = w0 + (dur * cost[k]) / sum;
         words.push({ text: w.replaceAll('*', ''), hot, start: +w0.toFixed(3), end: +end.toFixed(3), stop: k === ws.length - 1 });
-        if (/\*[.,!?]*$/.test(w)) hot = false;
+        if (/\*[.,:;!?]*$/.test(w)) hot = false;
         w0 = end;
       });
       t += dur;
