@@ -1,0 +1,175 @@
+{
+ "title": "wrong-road-sign",
+ "leadIn": 0.3,
+ "lines": [
+  {
+   "id": "hook",
+   "mood": "curious",
+   "say": "It's 2008. Everyone's driving to YouTube. So why are they ending up *here*?",
+   "after": 0.7,
+   "voice": [
+    {
+     "pitch": 0.3,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 0.8,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 2,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "notbroken",
+   "mood": "bright",
+   "say": "YouTube isn't broken. Somebody changed the *road signs*.",
+   "after": 0.6,
+   "voice": [
+    {
+     "pitch": 0.5,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 1.2,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "signs",
+   "mood": "bright",
+   "say": "You see, the internet has no master *map*. Networks just put up signs for each other.",
+   "after": 0.55,
+   "voice": [
+    {
+     "pitch": 0.6,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 0.9,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "mood": "bright",
+   "say": "And there's one rule. Always follow the most *exact* sign.",
+   "after": 0.6,
+   "voice": [
+    {
+     "pitch": 0.4,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 1.2,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "block",
+   "mood": "tense",
+   "say": "A network in Pakistan wants to *block* YouTube. So it puts up a very exact sign.",
+   "after": 0.55,
+   "voice": [
+    {
+     "pitch": 0.2,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 0.6,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "mood": "alarm",
+   "say": "But the sign gets passed along... and along... and drivers far away *believe* it!",
+   "after": 0.8,
+   "voice": {
+    "pitch": 0.8,
+    "speed": 0.94,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "fight",
+   "mood": "curious",
+   "say": "So how do you beat a sign? YouTube puts up an even *more* exact one!",
+   "after": 0.6,
+   "voice": [
+    {
+     "pitch": 1.4,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 2.2,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "mood": "delight",
+   "say": "And the cars start turning *back*!",
+   "after": 0.7,
+   "voice": {
+    "pitch": 1.8,
+    "speed": 0.94,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "down",
+   "mood": "secret",
+   "say": "Two hours and fourteen minutes after it went up... the wrong sign comes *down*.",
+   "after": 0.9,
+   "voice": {
+    "pitch": -0.4,
+    "speed": 0.95,
+    "pause": 0.35
+   }
+  },
+  {
+   "id": "end",
+   "mood": "wonder",
+   "say": "No villain. No explosion. Just one wrong sign... and the internet *believed* it.",
+   "after": 0.9,
+   "voice": [
+    {
+     "pitch": 0.4,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 0.6,
+     "speed": 0.94,
+     "pause": 0.35
+    },
+    {
+     "pitch": 1.8,
+     "speed": 0.94,
+     "pause": 0.35
+    }
+   ]
+  }
+ ]
+}
