@@ -120,3 +120,14 @@ Our own estimates, for 10 seconds:
 - Made up for the picture: 2,000 cars, six near you, the minutes, the city and the app. The matching steps are simplified, because Uber does not publish them all.
 
 `reels/cab-match/cells.json` is the real H3 grid at resolution 1 (842 cells, 12 of them pentagons), exported with the `h3-js` package. The pentagons' centres are in the ocean, but at this size some tiles reach over a coast.
+
+## Voiceless loops
+
+Give `story.json` a `"loop"` length in seconds instead of spoken lines, as in `reels/two-dials`. Each line has the words to `show`, when they come (`at`) and when they go (`until`). `*stars*` mark key words and `/` starts a new row. In a loop, haze and dust drift out and back, sound that runs past the end wraps round to the start, and loudness uses one fixed gain, so the join can't be seen or heard. Motion has to meet itself: write it as a function of time that repeats, as `reels/two-dials/motion.js` does.
+
+## Sources for two-dials
+
+- Codes come from a shared secret and the time, usually in 30-second steps: [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238). The codes shown, 081804 and 050471, are the last six digits of two neighbouring test values printed there.
+- Simplified: the pegs run down faster than real seconds, and "never talk" is about making the codes. The secret is shared once, at setup.
+
+`reels/silent-toys` holds storyboard pictures for other toys, not a finished reel.

@@ -7,8 +7,8 @@ const TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x));
 export const ramp = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 export class Mix {
-  constructor(duration) { this.n = Math.ceil(duration * RATE); this.duration = duration; this.duckBy = 0.5; this.L = new Float32Array(this.n); this.R = new Float32Array(this.n); this.rng = makeRng(); }
-  add(i, l, r = l) { if (i >= 0 && i < this.n) { this.L[i] += l; this.R[i] += r; } }
+  constructor(duration, { loop = false } = {}) { this.loop = loop;  this.n = Math.ceil(duration * RATE); this.duration = duration; this.duckBy = 0.5; this.L = new Float32Array(this.n); this.R = new Float32Array(this.n); this.rng = makeRng(); }
+  add(i, l, r = l) { if (this.loop) i = ((i % this.n) + this.n) % this.n; if (i >= 0 && i < this.n) { this.L[i] += l; this.R[i] += r; } }
 
   // Slow chord that never resolves. level(t) is its volume over time.
   drone(level, notes = [55, 82.4, 110.3, 164.2, 220.9]) {
@@ -105,7 +105,7 @@ export class Mix {
     b.write('RIFF', 0); b.writeUInt32LE(36 + this.n * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22);
     b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(this.n * 4, 40);
     for (let i = 0; i < this.n; i++) {
-      const f = Math.min(1, (this.n - i) / fade);
+      const f = this.loop ? 1 : Math.min(1, (this.n - i) / fade); // a loop keeps its tail, which wraps round to the start
       b.writeInt16LE(Math.tanh(this.L[i] * 0.85 * f) * 32000 | 0, 44 + i * 4); b.writeInt16LE(Math.tanh(this.R[i] * 0.85 * f) * 32000 | 0, 46 + i * 4);
     }
     fs.writeFileSync(file, b);

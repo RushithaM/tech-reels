@@ -112,11 +112,13 @@ export function createCinema(renderer, scene, camera, moon, { width = 1080, heig
     dome, motes, moteU, bloom, grade, volU, skyU, relight, lightU,
     // pose(time) puts the scene where it was at that instant. Averaging several instants inside one
     // camera exposure gives true motion blur for everything, and smooth edges as well.
-    draw(t, { samples = 6, shutter = 1 / 60, from = 0, pose, lights }) {
+    // loop = length in seconds of a seamless loop: haze and dust then drift out and back, so the end meets the start.
+    draw(t, { samples = 6, shutter = 1 / 60, from = 0, loop = 0, pose, lights }) {
+      const air = (x) => (loop ? (Math.sin((x / loop) * Math.PI * 2) * loop) / (Math.PI * 2) : x);
       renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear();
       for (let k = 0; k < samples; k++) {
         const at = Math.max(from, t - shutter * (1 - (k + 1) / samples)); camera.setViewOffset(width, height, halton(k + 1, 2), halton(k + 1, 3), width, height); pose(at);
-        skyU.time.value = volU.time.value = moteU.time.value = at; dome.position.copy(camera.position); camera.updateMatrixWorld(); moteU.eye.value.copy(camera.position); scene.updateMatrixWorld(); lights(lightU, LN, BN); if (!env) relight();
+        skyU.time.value = volU.time.value = moteU.time.value = air(at); dome.position.copy(camera.position); camera.updateMatrixWorld(); moteU.eye.value.copy(camera.position); scene.updateMatrixWorld(); lights(lightU, LN, BN); if (!env) relight();
         renderer.setRenderTarget(shot); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(sum); renderer.autoClear = false; add.material.uniforms.k.value = 1 / samples; add.render(renderer); renderer.autoClear = true;
       }
       const sm = moon.shadow.map?.depthTexture; volU.hasMoon.value = sm ? 1 : 0; volU.moonMap.value = sm ?? null; volU.moonMat.value.copy(moon.shadow.matrix); volU.invP.value.copy(camera.projectionMatrixInverse); volU.camW.value.copy(camera.matrixWorld); volU.eye.value.copy(camera.position);
