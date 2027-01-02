@@ -55,6 +55,7 @@ New reels use the 3D engine (`world()` and `frame`). Copy `reels/torn-qr` as the
 - 1080 x 1920. The concept decides the length. Narration, where there is any, has a mood on every line.
 - New reels export `theme` from `src/stage/look.js`. It centres captions at y 1150. All text stays inside `CLEAR` (y 270 to 1250, x 65 to 1015), because Instagram covers the rest. Keep the subject above the captions. `torn-qr` and `cab-match` still use the old position, y 1325.
 - Use `counter()` or `gauge()` for the number that changes.
+- For a Silent Toy, copy `reels/two-dials`: `"loop"` in `story.json` gives a voiceless, seamless loop.
 - Check every fact before writing the script. Put estimates and sources in the README.
 - Show danger, never injured people.
 - Never present made-up visuals as real footage or evidence.

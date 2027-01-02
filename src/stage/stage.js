@@ -46,7 +46,7 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
   function seek(t, blur = 1) {
     const shot = shots.findLast((s) => t >= s.start) ?? shots[0], at = (t) => ({ world, t, p: clamp((t - shot.start) / (shot.end - shot.start)), since: t - shot.start, line, word, ctx, W, H }), c = at(t);
     canvas3d.style.visibility = shot.frame ? 'visible' : 'hidden';
-    if (shot.frame) { world.draw(t, { samples: Math.round(blur * (blur > 1 ? shot.blur ?? 1 : 1)), from: shot.start, pose: (s) => shot.frame(at(s)) }); return finish(shot, c, t); }
+    if (shot.frame) { world.draw(t, { samples: Math.round(blur * (blur > 1 ? shot.blur ?? 1 : 1)), from: timeline.loop ? -1 : shot.start, loop: timeline.loop ? timeline.duration : 0, pose: (s) => shot.frame(at(s)) }); return finish(shot, c, t); }
     const n = Math.min(blur, 4); for (let k = 0; k < n; k++) { shade(shot, at(Math.max(shot.start, t - (1 / 60) * (1 - (k + 1) / n)))); softCtx.globalAlpha = 1 / (k + 1); softCtx.drawImage(glCanvas, 0, 0); }
     finish(shot, c, t, soft);
   }
@@ -62,7 +62,7 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); if (picture) ctx.drawImage(picture, 0, 0);
     shot.overlay?.(c);
     const dip = Math.max(1 - (t - shot.start) / (shot.fadeIn ?? 0.14), 1 - (shot.end - t) / (shot.fadeOut ?? 0.14));
-    if (dip > 0) { ctx.globalAlpha = clamp(dip); ctx.fillStyle = theme.dip; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    if (dip > 0 && !timeline.loop) { ctx.globalAlpha = clamp(dip); ctx.fillStyle = theme.dip; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     drawCaption(ctx, captions, t, theme);
   }
   return { seek, duration: timeline.duration };
@@ -70,6 +70,8 @@ export async function createStage(glCanvas, overlay, scene, timeline, canvas3d) 
 
 // Splits speech into short phrases of up to four words.
 function chunk(timeline) {
+  // A voiceless loop shows each line whole, for exactly the time it gives.
+  if (timeline.loop) return timeline.lines.map((l) => ({ words: l.words, mood: l.mood, start: l.start, end: l.end, until: l.end }));
   const out = [];
   for (const l of timeline.lines) {
     let cur = [];
@@ -91,7 +93,7 @@ function drawCaption(ctx, captions, t, theme) {
   let size = c.mood === 'shock' && c.words.length === 1 ? theme.captionSize * 2 : theme.captionSize;
   ctx.font = font(size); ctx.letterSpacing = '-2px';
   const MAXW = 860, text = (w) => w.text.replace(/\.{3}|[.,:;]$/g, '');
-  const lay = () => { const sp = size * 0.24, rows = [[]]; let x = 0; for (const w of c.words) { const m = ctx.measureText(text(w)).width; if (x && x + m > MAXW) { rows.push([]); x = 0; } rows.at(-1).push({ w, x, m }); x += m + sp; } return rows; };
+  const lay = () => { const sp = size * 0.24, rows = [[]]; let x = 0; for (const w of c.words) { const m = ctx.measureText(text(w)).width; if (x && (w.br || x + m > MAXW)) { rows.push([]); x = 0; } rows.at(-1).push({ w, x, m }); x += m + sp; } return rows; };
   const widest = Math.max(...c.words.map((w) => ctx.measureText(text(w)).width)); if (widest > MAXW) { size *= MAXW / widest; ctx.font = font(size); }
   const rows = lay(), lh = size * 1.06, cy = theme.captionY, pop = loud ? 1 + 0.22 * Math.exp(-age * 14) : 1;
   const shake = loud ? Math.exp(-age * 7) * 14 : 0;
